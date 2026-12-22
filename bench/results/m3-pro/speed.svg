@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="754" viewBox="0 0 1140 754" role="img">
+<title>krok-token relative encoding speed compared with OpenAI tiktoken</title>
+<rect width="1140" height="754" fill="#ffffff"/>
+<g font-family="Helvetica">
+<text x="42" y="44" text-anchor="start" font-size="19" font-weight="700" fill="#096f63">krok-token   /   o200k_base</text>
+<text x="42" y="92" text-anchor="start" font-size="33" font-weight="700" fill="#162f39">Encoding speed by document size</text>
+<text x="42" y="128" text-anchor="start" font-size="18" font-weight="400" fill="#47616e">OpenAI tiktoken 0.14.0 = 1×     ·     Apple M3 Pro     ·     Python 3.13.2     ·     1 thread</text>
+<text x="1096" y="82" text-anchor="end" font-size="49" font-weight="700" fill="#096f63">6.93×</text>
+<text x="1096" y="114" text-anchor="end" font-size="17" font-weight="400" fill="#47616e">Geometric mean</text>
+<text x="42" y="184" text-anchor="start" font-size="17" font-weight="700" fill="#47616e">Synthetic input</text>
+<text x="238" y="184" text-anchor="start" font-size="17" font-weight="700" fill="#47616e">~128 bytes</text>
+<text x="532" y="184" text-anchor="start" font-size="17" font-weight="700" fill="#47616e">~4 KiB</text>
+<text x="826" y="184" text-anchor="start" font-size="17" font-weight="700" fill="#47616e">~64 KiB</text>
+<rect x="28" y="201" width="1084.00" height="57" fill="#f2f7f7"/>
+<text x="42" y="236" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">English</text>
+<rect x="238" y="220" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="220" width="108.71" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="215" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="236" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">7.03×</text>
+<rect x="532" y="220" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="220" width="99.64" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="215" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="236" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">6.45×</text>
+<rect x="826" y="220" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="220" width="78.96" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="215" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="236" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">5.11×</text>
+<text x="42" y="293" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">Russian</text>
+<rect x="238" y="277" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="277" width="41.51" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="272" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="293" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">2.69×</text>
+<rect x="532" y="277" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="277" width="75.68" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="272" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="293" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">4.90×</text>
+<rect x="826" y="277" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="277" width="100.22" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="272" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="293" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">6.49×</text>
+<rect x="28" y="315" width="1084.00" height="57" fill="#f2f7f7"/>
+<text x="42" y="350" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">Python</text>
+<rect x="238" y="334" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="334" width="153.14" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="329" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="350" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.91×</text>
+<rect x="532" y="334" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="334" width="161.13" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="329" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="350" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">10.43×</text>
+<rect x="826" y="334" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="334" width="165.21" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="329" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="350" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">10.69×</text>
+<text x="42" y="407" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">TypeScript</text>
+<rect x="238" y="391" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="391" width="147.51" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="386" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.54×</text>
+<rect x="532" y="391" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="391" width="153.74" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="386" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.95×</text>
+<rect x="826" y="391" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="391" width="153.81" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="386" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="407" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.95×</text>
+<rect x="28" y="429" width="1084.00" height="57" fill="#f2f7f7"/>
+<text x="42" y="464" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">JSON</text>
+<rect x="238" y="448" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="448" width="96.30" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="443" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="464" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">6.23×</text>
+<rect x="532" y="448" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="448" width="138.27" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="443" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="464" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">8.95×</text>
+<rect x="826" y="448" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="448" width="143.27" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="443" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="464" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.27×</text>
+<text x="42" y="521" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">Markdown</text>
+<rect x="238" y="505" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="505" width="133.23" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="500" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="521" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">8.62×</text>
+<rect x="532" y="505" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="505" width="142.58" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="500" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="521" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">9.23×</text>
+<rect x="826" y="505" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="505" width="128.24" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="500" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="521" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">8.30×</text>
+<rect x="28" y="543" width="1084.00" height="57" fill="#f2f7f7"/>
+<text x="42" y="578" text-anchor="start" font-size="19" font-weight="700" fill="#162f39">Unicode + emoji</text>
+<rect x="238" y="562" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="238" y="562" width="40.12" height="19" fill="#096f63"/>
+<rect x="253.45454545454547" y="557" width="2.00" height="29" fill="#182e3c"/>
+<text x="494" y="578" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">2.60×</text>
+<rect x="532" y="562" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="532" y="562" width="73.50" height="19" fill="#096f63"/>
+<rect x="547.4545454545455" y="557" width="2.00" height="29" fill="#182e3c"/>
+<text x="788" y="578" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">4.76×</text>
+<rect x="826" y="562" width="170.00" height="19" fill="#dee9eb"/>
+<rect x="826" y="562" width="81.35" height="19" fill="#096f63"/>
+<rect x="841.4545454545455" y="557" width="2.00" height="29" fill="#182e3c"/>
+<text x="1082" y="578" text-anchor="end" font-size="19" font-weight="700" fill="#162f39">5.26×</text>
+<text x="42" y="640" text-anchor="start" font-size="17" font-weight="400" fill="#47616e">Each mark shows 1×. Bars show the geometric mean of two runs with 15 paired timings per cell.</text>
+<text x="42" y="673" text-anchor="start" font-size="17" font-weight="400" fill="#47616e">Both calls return a Python list of token IDs. Timings exclude loading and the separate count-only API.</text>
+<text x="42" y="714" text-anchor="start" font-size="18" font-weight="700" fill="#096f63">Run 1    6.95×    (95% CI 6.93–6.97)   ·   Run 2    6.91×    (95% CI 6.87–6.95)</text>
+</g></svg>
