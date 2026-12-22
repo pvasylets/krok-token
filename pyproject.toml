@@ -8,6 +8,13 @@ version = "0.1.0"
 description = "Single-threaded o200k_base tokenization for Python"
 requires-python = ">=3.10"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+keywords = ["tokenization", "bpe", "o200k_base", "rust"]
+
+[project.urls]
+Repository = "https://github.com/pvasylets/krok-token"
+Issues = "https://github.com/pvasylets/krok-token/issues"
 
 [dependency-groups]
 dev = ["maturin>=1.9,<2", "pytest>=8", "tiktoken==0.14.0"]

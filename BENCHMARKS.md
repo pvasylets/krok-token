@@ -87,6 +87,8 @@ These four files come from the standard library in the local CPython 3.13.2 inst
 
 ## Where the time goes
 
+The [seven-stage experiment](bench/STAGES.md) compares the GitHub adapter, buffer allocation, scanner, index, local reuse and Python integer pool in a single build. Its largest step was the vocabulary index at 2.37× relative to the preceding stage. This independent run used a shorter timing window and an opt-in build feature.
+
 The [secondary runs](bench/results/m3-pro/diagnostics.json) use shorter 10 ms targets, 15 pairs and the same synthetic matrix. These ratios are separate comparisons and should not be multiplied.
 
 | Reference | Candidate | Geometric mean |
@@ -105,6 +107,8 @@ Nine fresh interpreter processes per implementation, with the vocabulary already
 | krok-token | 34.4 ms | 90.3 MiB |
 
 ## Reproduce
+
+The original benchmark source and lockfiles are preserved in Git revision `4cbf2e82339b7985c3b331326f836e4fd5e5c8f5`. The later release preparation adds packaging metadata and optional diagnostic paths. For exact source reproduction, build that revision in a fresh checkout.
 
 See the [build and run instructions](README.md#measure-speed). The [raw measurements](bench/results/m3-pro/) include source digests, document digests, byte and token totals, and timings. In each sample the three numbers are iteration count, reference nanoseconds, and candidate nanoseconds. To check the saved measurements from the checkout, use the following command.
 

@@ -13,9 +13,19 @@ print(enc.count_ordinary(text))
 # 7
 ```
 
+## Performance
+
+On an Apple M3 Pro with CPython 3.13.2, this implementation returned the same 668,057 token IDs as OpenAI tiktoken 0.14.0 across 1,036 synthetic inputs. Two single-threaded runs gave a **6.93× geometric mean speedup** across 21 cases. A separate run on four CPython files ranged from 6.76× to 7.49×. Repeated pieces in the synthetic inputs favor local reuse. Measure your own documents before extrapolating.
+
+![Throughput relative to tiktoken by input type and document size](bench/results/m3-pro/speed.svg)
+
+[Results and methodology](BENCHMARKS.md) · [Where the speedup comes from](bench/STAGES.md) · [Raw timings](bench/results/m3-pro/)
+
+In a separate experiment the full encoder was 4.55× faster than a thin wrapper over GitHub's BPE library. The biggest step was looking up entire text fragments in the vocabulary before attempting any merges.
+
 ## Build locally
 
-Use stable Rust with Cargo, a C linker, uv and CPython. Tested on macOS arm64 with Python 3.13.2 and Rust 1.100.1. From this checkout run the following commands.
+Use stable Rust with Cargo, a C linker, uv and CPython 3.10 or later. Tested on macOS arm64 with Python 3.13.2 and Rust 1.100.1. From this checkout run the following commands.
 
 ```sh
 uv sync --locked --no-install-project --python 3.13
@@ -71,7 +81,13 @@ Choose unused output filenames. Full runs take several minutes. Only the two ful
 3. For unmatched pieces, use GitHub's backtracking BPE. On inputs of at least 1 KiB, a 256-slot table can reuse repeated merges from the same call. It holds no user text after the call returns.
 4. [Return](src/lib.rs) a fresh list using shared immutable Python integers. The integer pool and indexes trade additional memory for lower allocation overhead. The single-threaded implementation holds the GIL during encoding.
 
-## Credits
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for the checks to run and how to report a token mismatch. Changes are listed in the [changelog](CHANGELOG.md).
+
+## License and credits
+
+Original code is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY.md) for dependencies and data provenance.
 
 The extension uses GitHub's MIT-licensed [bpe-openai and bpe](https://github.com/github/rust-gems) for vocabulary data and BPE, [regex-syntax](https://docs.rs/regex-syntax/) for Unicode classes and [PyO3](https://pyo3.rs/) for Python bindings. The [OpenAI o200k_base definition](https://github.com/openai/tiktoken/blob/0.14.0/tiktoken_ext/openai_public.py#L87) specifies the reference dictionary and split rules. The reference package is a development dependency. This independent project has no affiliation with OpenAI or GitHub.
 

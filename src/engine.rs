@@ -80,7 +80,11 @@ impl Engine {
     }
 
     #[inline]
-    fn run<const COUNT: bool, const REUSE: bool>(&self, text: &str, ids: &mut Vec<u32>) -> usize {
+    pub(crate) fn run<const COUNT: bool, const REUSE: bool>(
+        &self,
+        text: &str,
+        ids: &mut Vec<u32>,
+    ) -> usize {
         // Only remember non-trivial BPE results within this single call.
         // Each slot points into the input and, for encode, the output in progress.
         let mut recent = [None; 256];

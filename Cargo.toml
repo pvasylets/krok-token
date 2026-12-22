@@ -3,6 +3,12 @@ name = "krok-token"
 version = "0.1.0"
 edition = "2024"
 publish = false
+license = "MIT"
+repository = "https://github.com/pvasylets/krok-token"
+description = "Single-threaded o200k_base tokenization for Python"
+
+[features]
+bench-stages = []
 
 [lib]
 name = "krok_token"

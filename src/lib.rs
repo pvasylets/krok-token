@@ -19,6 +19,35 @@ impl Encoding {
         let ids = self.engine.encode(text);
         PyList::new(py, ids.iter().map(|&id| self.pool[id as usize].bind(py)))
     }
+    // Controlled intermediate paths for bench/stages.py only.
+    #[cfg(feature = "bench-stages")]
+    fn _reserved(&self, text: &str) -> Vec<u32> {
+        let mut ids = Vec::with_capacity(text.len() / 3 + 8);
+        let tokenizer = self.engine.tokenizer;
+        for piece in tokenizer.split(text) {
+            ids.extend(tokenizer.bpe.encode_via_backtracking(piece.as_bytes()));
+        }
+        ids
+    }
+    #[cfg(feature = "bench-stages")]
+    fn _scanner(&self, text: &str) -> Vec<u32> {
+        let mut ids = Vec::with_capacity(text.len() / 3 + 8);
+        scan::pieces(text, |piece| {
+            ids.extend(
+                self.engine
+                    .tokenizer
+                    .bpe
+                    .encode_via_backtracking(piece.as_bytes()),
+            );
+        });
+        ids
+    }
+    #[cfg(feature = "bench-stages")]
+    fn _indexed(&self, text: &str) -> Vec<u32> {
+        let mut ids = Vec::with_capacity(text.len() / 3 + 8);
+        self.engine.run::<false, false>(text, &mut ids);
+        ids
+    }
     fn _plain(&self, text: &str) -> Vec<u32> {
         self.engine.encode(text)
     }

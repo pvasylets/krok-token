@@ -1,0 +1,53 @@
+name: Test
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python: "3.10" }
+          - { os: ubuntu-latest, python: "3.13" }
+          - { os: macos-latest, python: "3.13" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up Rust and Python
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+          python3 -m venv "$RUNNER_TEMP/uv-env"
+          "$RUNNER_TEMP/uv-env/bin/python" -m pip install uv==0.11.11
+          echo "$RUNNER_TEMP/uv-env/bin" >> "$GITHUB_PATH"
+      - name: Build and verify
+        run: |
+          uv sync --locked --no-install-project --python "${{ matrix.python }}"
+          source .venv/bin/activate
+          cargo fmt --check
+          cargo clippy --locked --all-targets --features bench-stages -- -D warnings
+          cargo test --locked --lib
+          maturin develop --release --locked
+          python examples/compare.py
+          python -m pytest -q
+          python bench/run.py measurements/smoke.json --smoke
+      - name: Check wheel without development dependencies
+        run: |
+          source .venv/bin/activate
+          maturin build --release --locked --out "$RUNNER_TEMP/wheels"
+          uv venv --python "$VIRTUAL_ENV/bin/python" "$RUNNER_TEMP/isolated"
+          py="$RUNNER_TEMP/isolated/bin/python"
+          uv pip install --python "$py" --no-deps "$RUNNER_TEMP"/wheels/*.whl
+          "$py" -I -c 'import krok_token as k; e=k.get_encoding("o200k_base"); assert e.encode_ordinary("Привет, мир! 👋")==[23881,131903,11,37934,0,61138,233]; assert e.count_ordinary("")==0'
