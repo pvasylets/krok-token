@@ -26,9 +26,17 @@ jobs:
         with:
           python-version: "3.13"
       - name: Configure neutral build paths
-        shell: bash
+        shell: python
         run: |
-          echo "RUSTFLAGS=--remap-path-prefix=$HOME=/home/build --remap-path-prefix=$GITHUB_WORKSPACE=/src --remap-path-prefix=/root/.cargo=/cargo" >> "$GITHUB_ENV"
+          import os
+          from pathlib import Path
+          # rustc sees Windows paths, while Git Bash expands HOME to /c/Users/...
+          paths = {str(Path.home()): "/home/build",
+                   os.environ["GITHUB_WORKSPACE"]: "/src",
+                   "/root/.cargo": "/cargo"}
+          flags = " ".join(f"--remap-path-prefix={src}={dst}" for src, dst in paths.items())
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              print(f"RUSTFLAGS={flags}", file=env)
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
         with:
           target: ${{ matrix.target }}
