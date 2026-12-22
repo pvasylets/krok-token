@@ -17,6 +17,8 @@ def main():
     if args.output.exists():
         parser.error("Choose a new file for the results")
     fast = krok_token.get_encoding("o200k_base")
+    if not hasattr(fast, "_baseline"):
+        parser.error("Rebuild with --features bench-stages")
     ref = tiktoken.get_encoding("o200k_base")
     data = list(cases(FINAL))
     validate(data, ref, fast, FINAL)

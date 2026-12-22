@@ -1,0 +1,52 @@
+name: Build and verify wheels
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: "2_28" }
+          - { os: macos-latest, target: aarch64, manylinux: "off" }
+          - { os: windows-latest, target: x86_64, manylinux: "off" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.13"
+      - name: Configure neutral build paths
+        shell: bash
+        run: |
+          echo "RUSTFLAGS=--remap-path-prefix=$HOME=/home/build --remap-path-prefix=$GITHUB_WORKSPACE=/src --remap-path-prefix=/root/.cargo=/cargo" >> "$GITHUB_ENV"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked --out raw --interpreter python3.13
+          maturin-version: v1.17.0
+      - name: Check standalone wheel
+        shell: bash
+        run: |
+          python scripts/prepare_wheel.py raw/*.whl dist
+          python -m venv clean
+          py=clean/bin/python
+          if [[ "$RUNNER_OS" == Windows ]]; then py=clean/Scripts/python.exe; fi
+          "$py" -m pip install --no-index dist/*.whl
+          "$py" -m pip check
+          "$py" -I scripts/smoke_wheel.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wheel-${{ matrix.os }}-${{ matrix.target }}
+          path: dist/*.whl
+          if-no-files-found: error

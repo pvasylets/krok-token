@@ -20,4 +20,7 @@ Issues = "https://github.com/pvasylets/krok-token/issues"
 dev = ["maturin>=1.9,<2", "pytest>=8", "tiktoken==0.14.0"]
 
 [tool.maturin]
+python-source = "python"
+module-name = "krok_token._native"
+strip = true
 features = ["pyo3/extension-module"]

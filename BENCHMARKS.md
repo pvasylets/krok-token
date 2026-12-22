@@ -1,5 +1,20 @@
 # Encoding benchmark
 
+## Installable wheel
+
+The stable-ABI extension loads the official vocabulary at runtime. On an Apple M3 Pro with CPython 3.13.2, it returned the same IDs as tiktoken 0.14.0 on all inputs below. Both methods return a Python list. The [harness](bench/run.py) checks ordinary and default encoding on marker-free text before timing. These shorter tests use 15 alternating pairs per cell, a 10 ms calibration target and a geometric mean of the per-cell median speed ratios.
+
+| Comparison | Geometric mean | Cells faster |
+| --- | ---: | ---: |
+| [encode, synthetic seed 20261223](bench/results/m3-pro/pkg-encode.json) | 5.52× | 21/21 |
+| [encode, CPython 3.13.2 files](bench/results/m3-pro/pkg-real.json) | 5.80× | 4/4 |
+
+[Startup with ranks cached](bench/results/m3-pro/pkg-cold.json), median of nine processes per implementation. Import through first ordinary encoding took 517.5 ms versus 118.3 ms for tiktoken. Peak RSS at that point was 171.3 versus 98.9 MiB. The native index is built once per process. Short-lived tasks can be slower overall. See [the README](README.md#measure-speed) for the commands.
+
+## Historical prototype with embedded ranks
+
+The remaining measurements and chart describe revision `4cbf2e8`, which embedded a precomputed index and used a Python-version-specific extension. They do not measure the installable stable-ABI wheel.
+
 On one Apple M3 Pro, krok-token 0.1.0 returned a Python list of token IDs **6.93× faster** than OpenAI tiktoken 0.14.0 across the synthetic matrix. Combined cell speedups ranged from 2.60× to 10.69×. Both implementations used `o200k_base` and `encode_ordinary`. The two runs used fresh Python processes and the same 1,036 documents in opposite cell order.
 
 ![Speed ratios on Apple M3 Pro](bench/results/m3-pro/speed.svg)

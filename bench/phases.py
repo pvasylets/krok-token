@@ -6,6 +6,8 @@ import krok_token
 from corpora import cases, DEV
 
 enc = krok_token.get_encoding("o200k_base")
+if not hasattr(enc, "_baseline"):
+    raise SystemExit("Rebuild with --features bench-stages")
 ref = tiktoken.get_encoding("o200k_base")
 for kind, size, docs in cases(DEV):
     if size != 4096:

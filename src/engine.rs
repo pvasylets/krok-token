@@ -1,16 +1,13 @@
 //! Immutable vocabulary index. A piece equal to one vocabulary entry
 //! needs no BPE merges. Always check the bytes, even on a hash hit.
 use crate::scan;
-use bpe_openai::{Tokenizer, o200k_base};
-use std::sync::LazyLock;
-
-pub static ENGINE: LazyLock<Engine> = LazyLock::new(Engine::new);
+use bpe::byte_pair_encoding::BytePairEncoding;
 const NONE: u32 = u32::MAX;
 const TABLE_BITS: u32 = 19;
 const CAP: usize = 1 << TABLE_BITS;
 
 pub struct Engine {
-    pub tokenizer: &'static Tokenizer,
+    pub bpe: BytePairEncoding,
     single: [u32; 256],
     pairs: Box<[u32]>,
     entries: Box<[u32]>,
@@ -34,15 +31,14 @@ fn hash(bytes: &[u8]) -> usize {
 }
 
 impl Engine {
-    fn new() -> Self {
-        let tokenizer = o200k_base();
+    pub fn new(bpe: BytePairEncoding) -> Self {
         let mut engine = Self {
-            tokenizer,
+            bpe,
             single: [NONE; 256],
             pairs: vec![NONE; 65536].into(),
             entries: vec![NONE; CAP].into(),
         };
-        let bpe = &tokenizer.bpe;
+        let bpe = &engine.bpe;
         assert!(bpe.num_tokens() < CAP);
         for id in 0..bpe.num_tokens() as u32 {
             let bytes = bpe.token_bytes(id);
@@ -62,15 +58,16 @@ impl Engine {
     }
 
     #[inline(always)]
-    fn lookup(&self, b: &[u8]) -> u32 {
+    pub(crate) fn lookup(&self, b: &[u8]) -> u32 {
         match *b {
+            [] => NONE,
             [x] => self.single[x as usize],
             [x, y] => self.pairs[u16::from_le_bytes([x, y]) as usize],
             _ => {
                 let mut i = hash(b);
                 loop {
                     let id = self.entries[i];
-                    if id == NONE || self.tokenizer.bpe.token_bytes(id) == b {
+                    if id == NONE || self.bpe.token_bytes(id) == b {
                         return id;
                     }
                     i = (i + 1) & (CAP - 1);
@@ -118,11 +115,11 @@ impl Engine {
                 }
                 let start = ids.len();
                 let len = if COUNT {
-                    let len = self.tokenizer.bpe.count(b);
+                    let len = self.bpe.count(b);
                     n += len;
                     len
                 } else {
-                    ids.extend(self.tokenizer.bpe.encode_via_backtracking(b));
+                    ids.extend(self.bpe.encode_via_backtracking(b));
                     ids.len() - start
                 };
                 if REUSE {

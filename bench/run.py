@@ -23,7 +23,9 @@ def validate(data, ref, enc, seed):
     for kind, size, docs in data:
         for index, doc in enumerate(docs):
             expected = ref.encode_ordinary(doc)
-            for name in ("encode_ordinary", "_baseline"):
+            for name in ("encode_ordinary", "encode", "_baseline"):
+                if name == "_baseline" and not hasattr(enc, name):
+                    continue
                 got = getattr(enc, name)(doc)
                 if got != expected:
                     pos = next(i for i, pair in enumerate(zip_longest(got, expected)) if pair[0]!=pair[1])
@@ -77,9 +79,10 @@ def aggregate(rows):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output",type=Path)
-    parser.add_argument("--mode",choices=("openai","adapter","count"),default="openai")
+    parser.add_argument("--mode",choices=("openai","adapter","count","encode"),default="openai")
     parser.add_argument("--seed",type=int,default=FINAL)
     parser.add_argument("--smoke",action="store_true",help="quick correctness & timing check only")
+    parser.add_argument("--quick",action="store_true",help="15 pairs, 10 ms calibration for package checks")
     parser.add_argument("--reverse",action="store_true",help="reverse corpus order and first pair")
     parser.add_argument("--real",action="store_true",help="measure installed CPython sources separately")
     args=parser.parse_args()
@@ -96,13 +99,18 @@ def main():
     print(f"Verified {sum(len(d) for _,_,d in data)} documents",flush=True)
     if args.mode=="count":
         fns=(lambda s:len(ref.encode_ordinary(s)),enc.count_ordinary)
+    elif args.mode=="encode":
+        fns=(ref.encode,enc.encode)
     elif args.mode=="adapter":
+        if not hasattr(enc, "_baseline"):
+            parser.error("Rebuild with --features bench-stages for adapter mode")
         fns=(enc._baseline,enc.encode_ordinary)
     else:
         fns=(ref.encode_ordinary,enc.encode_ordinary)
-    pairs,ms=(3,2) if args.smoke else (15,100)
+    pairs,ms=(3,2) if args.smoke else (15,10 if args.quick else 100)
     root=Path(__file__).resolve().parents[1]
     files=sorted((root/'src').glob('*.rs'))+[root/n for n in ('build.rs','Cargo.lock','Cargo.toml','pyproject.toml','bench/corpora.py','bench/run.py')]
+    files.extend(sorted((root/"python"/"krok_token").glob("*.py")))
     rows=[]
     report=dict(python=sys.version.split()[0],platform=platform.platform(),seed=args.seed,mode=args.mode,
                 cpu=platform.machine(), tiktoken=tiktoken.__version__,krok=importlib.metadata.version("krok-token"),

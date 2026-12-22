@@ -130,6 +130,7 @@ dependencies = [
 name = "krok-token"
 version = "0.1.0"
 dependencies = [
+ "bpe",
  "bpe-openai",
  "pyo3",
  "regex-syntax",

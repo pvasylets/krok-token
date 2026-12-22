@@ -1,5 +1,7 @@
 # Where the speedup comes from
 
+Historical data from revision `cd44687` with precomputed ranks. See the [package measurements](../BENCHMARKS.md) for the runtime-loaded version.
+
 For each document, seven Python calls return the same list of token IDs. The first call uses OpenAI tiktoken. The second calls GitHub's tokenizer through a thin PyO3 wrapper. Each subsequent step changes the implementation while keeping the API fixed.
 
 | Path | Change in this step | vs previous | vs tiktoken |

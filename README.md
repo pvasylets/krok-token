@@ -1,27 +1,54 @@
 # krok-token
 
-Turn ordinary text into OpenAI `o200k_base` token IDs from Python. The Rust extension runs on one thread, bundles the vocabulary, and returns a fresh Python list on every call.
+Encode, count and decode OpenAI `o200k_base` tokens from Python using a Rust extension. The wheel runs without Rust, tiktoken, an API key or any third-party Python packages. For supported models, change the import and keep the usual calls.
 
 ```python
-import krok_token
+import krok_token as tiktoken
 
-enc = krok_token.get_encoding("o200k_base")
+enc = tiktoken.encoding_for_model("gpt-4o-mini")
 text = "Привет, мир! 👋"
-print(enc.encode_ordinary(text))
-# [23881, 131903, 11, 37934, 0, 61138, 233]
-print(enc.count_ordinary(text))
-# 7
+ids = enc.encode(text)
+print(ids)  # [23881, 131903, 11, 37934, 0, 61138, 233]
+assert enc.decode(ids) == text
+assert enc.count_ordinary(text) == 7
 ```
+
+## Install a wheel
+
+Use standard CPython 3.10+ and a wheel matching your OS and architecture. From the directory containing the macOS Apple Silicon wheel, run the following command.
+
+```sh
+python -m pip install ./krok_token-0.1.0-cp310-abi3-macosx_11_0_arm64.whl
+```
+
+The first call checks for a cached vocabulary, including the tiktoken cache. If needed it downloads the [official rank file](https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken) once, verifies its SHA-256 and caches it in `~/.cache/krok-token`. Only the rank file is requested. Text stays local. To prewarm the cache, run the following command.
+
+```sh
+python -c 'import krok_token as k; print(k.get_encoding("o200k_base").encode("hello"))'
+# [24912]
+```
+
+For offline use set `KROK_TOKEN_VOCAB` to an existing official o200k_base.tiktoken file. A missing or corrupt explicit file fails without downloading. Alternatively set `KROK_TOKEN_CACHE_DIR` to a writable cache directory. A read-only filesystem may cause another download at the next process start.
+
+## Compatibility
+
+| Scenario | Supported calls |
+| --- | --- |
+| Select | `get_encoding("o200k_base")`, `list_encoding_names()`, `encoding_for_model`, `encoding_name_for_model` |
+| Encode | `encode`, `encode_ordinary`, `encode_single_token`, `count_ordinary` |
+| Decode | `decode`, `decode_bytes`, `decode_single_token_bytes`, `decode_tokens_bytes` |
+| Batch | `encode_batch`, `encode_ordinary_batch`, `decode_batch`, `decode_bytes_batch` |
+| Inspect | `name`, `n_vocab`, `max_token_value`, `eot_token`, `special_tokens_set`, `is_special_token` |
+
+`encode` rejects special markers by default. Use `allowed_special="all"` for trusted input or `disallowed_special=()` to encode markers literally. The ordinary methods always treat them literally and require UTF-8 encodable strings. Batches preserve order and run sequentially. Positive `num_threads` values are accepted for compatibility.
+
+The [model mapping](python/krok_token/__init__.py) covers selected o200k_base names and prefixes from tiktoken 0.14.0, including gpt-4o, gpt-4.1 and gpt-5. A prefix match does not establish that a model exists. Unsupported model names raise KeyError and unsupported encodings raise ValueError. Other vocabularies, custom encodings, NumPy APIs, unstable tokens, offsets and tiktoken plugins are outside this subset.
 
 ## Performance
 
-On an Apple M3 Pro with CPython 3.13.2, this implementation returned the same 668,057 token IDs as OpenAI tiktoken 0.14.0 across 1,036 synthetic inputs. Two single-threaded runs gave a **6.93× geometric mean speedup** across 21 cases. A separate run on four CPython files ranged from 6.76× to 7.49×. Repeated pieces in the synthetic inputs favor local reuse. Measure your own documents before extrapolating.
+A short comparison of `encode` on an Apple M3 Pro with CPython 3.13.2 gave a **5.52× geometric mean speedup** over tiktoken 0.14.0 on 21 synthetic cases. The separate run on four CPython files gave 5.80×. Repeated pieces in synthetic inputs favor local reuse. The local index takes time to build. With ranks on disk, median import through first encode_ordinary was 518 ms versus 118 ms for tiktoken. Reuse an encoder across requests.
 
-![Throughput relative to tiktoken by input type and document size](bench/results/m3-pro/speed.svg)
-
-[Results and methodology](BENCHMARKS.md) · [Where the speedup comes from](bench/STAGES.md) · [Raw timings](bench/results/m3-pro/)
-
-In a separate experiment the full encoder was 4.55× faster than a thin wrapper over GitHub's BPE library. The biggest step was looking up entire text fragments in the vocabulary before attempting any merges.
+[Package measurements](BENCHMARKS.md) · [Earlier optimization experiment](bench/STAGES.md) · [Raw timings](bench/results/m3-pro/)
 
 ## Build locally
 
@@ -34,17 +61,7 @@ maturin develop --release --locked
 python -c 'import krok_token; print(krok_token.get_encoding("o200k_base").encode_ordinary("Привет, мир! 👋"))'
 ```
 
-After building, the installed extension can run offline without an API key or third-party Python packages. To create a wheel for the current Python and platform, run `maturin build --release --locked`. The first run of the **reference** implementation in the tests or benchmarks needs network access to cache its vocabulary. If it fails, give `TIKTOKEN_CACHE_DIR` a writable directory and retry with network access.
-
-## Scope
-
-| Call | Behavior |
-| --- | --- |
-| `get_encoding("o200k_base")` | Reuse the encoder and vocabulary within the interpreter. Other names raise `ValueError`. |
-| `encode_ordinary(text)` | Return token IDs for UTF-8 encodable Python strings. The empty string gives `[]`. |
-| `count_ordinary(text)` | Return the count while skipping construction of the Python list. |
-
-Special markers such as `<|endoftext|>` are literal text. The API preserves whitespace and Unicode composition. Unpaired surrogates raise a Unicode error. The package covers ordinary text only. Chat templates, special-token policies, decoding, billing and other vocabularies are outside its scope.
+To build a local wheel run `maturin build --release --locked`. For a release candidate follow [the packaging instructions](CONTRIBUTING.md#build-a-wheel). The first use of tiktoken in the comparison tests also needs its rank file.
 
 ## Check compatibility
 
@@ -68,7 +85,8 @@ python bench/run.py measurements/b.json --reverse
 python bench/report.py measurements/a.json measurements/b.json --svg measurements/speed.svg
 python bench/confirm.py measurements/a.json measurements/b.json
 python bench/run.py measurements/cpython.json --real
-python bench/diagnose.py measurements/diagnostics.json
+python bench/run.py measurements/package.json --mode encode --quick --seed 20261223
+python bench/run.py measurements/files.json --mode encode --quick --real
 python bench/cold.py
 ```
 
@@ -89,6 +107,6 @@ See the [contribution guide](CONTRIBUTING.md) for the checks to run and how to r
 
 Original code is available under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY.md) for dependencies and data provenance.
 
-The extension uses GitHub's MIT-licensed [bpe-openai and bpe](https://github.com/github/rust-gems) for vocabulary data and BPE, [regex-syntax](https://docs.rs/regex-syntax/) for Unicode classes and [PyO3](https://pyo3.rs/) for Python bindings. The [OpenAI o200k_base definition](https://github.com/openai/tiktoken/blob/0.14.0/tiktoken_ext/openai_public.py#L87) specifies the reference dictionary and split rules. The reference package is a development dependency. This independent project has no affiliation with OpenAI or GitHub.
+The extension uses GitHub's MIT-licensed [bpe-openai and bpe](https://github.com/github/rust-gems) for the optional benchmark adapter and BPE, [regex-syntax](https://docs.rs/regex-syntax/) for Unicode classes and [PyO3](https://pyo3.rs/) for Python bindings. The [OpenAI o200k_base definition](https://github.com/openai/tiktoken/blob/0.14.0/tiktoken_ext/openai_public.py#L87) specifies the reference dictionary and split rules. The reference package is a development dependency. This independent project has no affiliation with OpenAI or GitHub.
 
 by krok

@@ -50,4 +50,4 @@ jobs:
           uv venv --python "$VIRTUAL_ENV/bin/python" "$RUNNER_TEMP/isolated"
           py="$RUNNER_TEMP/isolated/bin/python"
           uv pip install --python "$py" --no-deps "$RUNNER_TEMP"/wheels/*.whl
-          "$py" -I -c 'import krok_token as k; e=k.get_encoding("o200k_base"); assert e.encode_ordinary("Привет, мир! 👋")==[23881,131903,11,37934,0,61138,233]; assert e.count_ordinary("")==0'
+          "$py" -I scripts/smoke_wheel.py
