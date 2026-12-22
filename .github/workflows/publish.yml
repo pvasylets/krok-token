@@ -1,0 +1,39 @@
+name: Verify or publish release to PyPI
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the verified v0.1.0 files to PyPI
+        required: true
+        default: false
+        type: boolean
+
+permissions: {}
+concurrency: pypi-krok-token
+
+jobs:
+  release:
+    if: github.repository == 'pvasylets/krok-token' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Fetch the approved artifacts and verify the pinned manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/pvasylets/krok-token/releases/download/v0.1.0
+          curl --fail --silent --show-error --location --retry 3 "$base/SHA256SUMS" -o SHA256SUMS
+          echo 'd1546f3c42fd80c503676602e1b08b4a716fb9b827da991dbea018f2a09bb48e  SHA256SUMS' | sha256sum --check
+          mkdir dist
+          cd dist
+          while read -r digest file; do
+            curl --fail --silent --show-error --location --retry 3 "$base/$file" -o "$file"
+          done < ../SHA256SUMS
+          sha256sum --check ../SHA256SUMS
+      - name: Upload to PyPI with Trusted Publishing
+        if: inputs.publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
