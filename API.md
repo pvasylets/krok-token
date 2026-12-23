@@ -16,10 +16,10 @@ The [model mapping](python/krok_token/__init__.py) covers selected o200k_base na
 
 ## Installation and offline use
 
-The [0.1.0 release](https://github.com/pvasylets/krok-token/releases/tag/v0.1.0) includes wheels for standard CPython 3.10+ on macOS Apple Silicon, Linux x86-64 (glibc 2.28+) and Windows x86-64. Let pip select the matching wheel directly from GitHub.
+The [0.1.0 release on PyPI](https://pypi.org/project/krok-token/0.1.0/#files) includes wheels for standard CPython 3.10+ on macOS Apple Silicon, Linux x86-64 (glibc 2.28+) and Windows x86-64. To require a prebuilt wheel, run the following command.
 
 ```sh
-python -m pip install --no-index --only-binary=:all: --find-links=https://github.com/pvasylets/krok-token/releases/expanded_assets/v0.1.0 krok-token==0.1.0
+python -m pip install --only-binary=:all: krok-token==0.1.0
 ```
 
 The first call checks for a cached vocabulary, including the tiktoken cache. If needed it downloads the [official rank file](https://openaipublic.blob.core.windows.net/encodings/o200k_base.tiktoken) once, verifies its SHA-256 and caches it in `~/.cache/krok-token`. Only the rank file is requested. Text stays local. To prewarm the cache, run the following command.
