@@ -25,7 +25,7 @@ For each document, seven Python calls return the same list of token IDs. The fir
 
 ## Reproduce
 
-After [building locally](../README.md#build-locally), use a separate build with the optional intermediate methods.
+After [building locally](../CONTRIBUTING.md#build-locally), use a separate build with the optional intermediate methods.
 
 ```sh
 maturin develop --release --locked --features bench-stages

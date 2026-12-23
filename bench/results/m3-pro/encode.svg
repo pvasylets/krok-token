@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="450" viewBox="0 0 1120 450" role="img" aria-labelledby="title description">
+<title id="title">Warm encode throughput in MB/s</title>
+<desc id="description">Geometric mean of median throughput across three input sizes for each category. Both encoders return identical token IDs.</desc>
+<rect width="1120" height="450" fill="#f7fafc" rx="18"/>
+<g font-family="Helvetica, Arial, sans-serif">
+<text x="36" y="54.00" fill="#14283d" font-size="35" font-weight="700" text-anchor="start">Encoding speed</text>
+<text x="325" y="53.00" fill="#475d72" font-size="21" font-weight="400" text-anchor="start">MB/s  ·  higher is better</text>
+<rect x="37" y="81.00" width="18" height="18.00" fill="#6272a5"/>
+<text x="66" y="97.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="start">OpenAI tiktoken 0.14.0</text>
+<rect x="318" y="81.00" width="18" height="18.00" fill="#00856d"/>
+<text x="347" y="97.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="start">krok-token 0.1.0</text>
+<text x="1081" y="65.00" fill="#006c58" font-size="54" font-weight="700" text-anchor="end">5.52×</text>
+<text x="1081" y="97.00" fill="#475d72" font-size="19" font-weight="400" text-anchor="end">geometric mean speedup</text>
+<text x="68" y="388.00" fill="#475d72" font-size="18" font-weight="400" text-anchor="end">0</text>
+<rect x="82" y="382.00" width="1002" height="1.00" fill="#9dabb8"/>
+<text x="68" y="330.50" fill="#475d72" font-size="18" font-weight="400" text-anchor="end">50</text>
+<rect x="82" y="324.50" width="1002" height="1.00" fill="#d7e2ea"/>
+<text x="68" y="273.00" fill="#475d72" font-size="18" font-weight="400" text-anchor="end">100</text>
+<rect x="82" y="267.00" width="1002" height="1.00" fill="#d7e2ea"/>
+<text x="68" y="215.50" fill="#475d72" font-size="18" font-weight="400" text-anchor="end">150</text>
+<rect x="82" y="209.50" width="1002" height="1.00" fill="#d7e2ea"/>
+<text x="68" y="158.00" fill="#475d72" font-size="18" font-weight="400" text-anchor="end">200</text>
+<rect x="82" y="152.00" width="1002" height="1.00" fill="#d7e2ea"/>
+<rect x="109" y="339.84" width="42" height="42.16" fill="#6272a5"/>
+<rect x="109" y="311.84" width="42" height="21.00" fill="#f7fafc"/>
+<text x="130" y="329.84" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">37</text>
+<rect x="159" y="184.30" width="42" height="197.70" fill="#00856d"/>
+<rect x="159" y="156.30" width="42" height="21.00" fill="#f7fafc"/>
+<text x="180" y="174.30" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">172</text>
+<text x="155" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">English</text>
+<rect x="252" y="341.23" width="42" height="40.77" fill="#6272a5"/>
+<rect x="252" y="313.23" width="42" height="21.00" fill="#f7fafc"/>
+<text x="273" y="331.23" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">35</text>
+<rect x="302" y="214.07" width="42" height="167.93" fill="#00856d"/>
+<rect x="302" y="186.07" width="42" height="21.00" fill="#f7fafc"/>
+<text x="323" y="204.07" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">146</text>
+<text x="298" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">Russian</text>
+<rect x="395" y="355.75" width="42" height="26.25" fill="#6272a5"/>
+<rect x="395" y="327.75" width="42" height="21.00" fill="#f7fafc"/>
+<text x="416" y="345.75" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">23</text>
+<rect x="445" y="181.40" width="42" height="200.60" fill="#00856d"/>
+<rect x="445" y="153.40" width="42" height="21.00" fill="#f7fafc"/>
+<text x="466" y="171.40" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">174</text>
+<text x="441" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">Python</text>
+<rect x="538" y="350.96" width="42" height="31.04" fill="#6272a5"/>
+<rect x="538" y="322.96" width="42" height="21.00" fill="#f7fafc"/>
+<text x="559" y="340.96" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">27</text>
+<rect x="588" y="171.31" width="42" height="210.69" fill="#00856d"/>
+<rect x="588" y="143.31" width="42" height="21.00" fill="#f7fafc"/>
+<text x="609" y="161.31" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">183</text>
+<text x="584" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">TypeScript</text>
+<rect x="681" y="350.02" width="42" height="31.98" fill="#6272a5"/>
+<rect x="681" y="322.02" width="42" height="21.00" fill="#f7fafc"/>
+<text x="702" y="340.02" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">28</text>
+<rect x="731" y="175.60" width="42" height="206.40" fill="#00856d"/>
+<rect x="731" y="147.60" width="42" height="21.00" fill="#f7fafc"/>
+<text x="752" y="165.60" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">179</text>
+<text x="727" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">JSON</text>
+<rect x="824" y="349.04" width="42" height="32.96" fill="#6272a5"/>
+<rect x="824" y="321.04" width="42" height="21.00" fill="#f7fafc"/>
+<text x="845" y="339.04" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">29</text>
+<rect x="874" y="161.17" width="42" height="220.83" fill="#00856d"/>
+<rect x="874" y="133.17" width="42" height="21.00" fill="#f7fafc"/>
+<text x="895" y="151.17" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">192</text>
+<text x="870" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">Markdown</text>
+<rect x="967" y="352.67" width="42" height="29.33" fill="#6272a5"/>
+<rect x="967" y="324.67" width="42" height="21.00" fill="#f7fafc"/>
+<text x="988" y="342.67" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">26</text>
+<rect x="1017" y="274.72" width="42" height="107.28" fill="#00856d"/>
+<rect x="1017" y="246.72" width="42" height="21.00" fill="#f7fafc"/>
+<text x="1038" y="264.72" fill="#14283d" font-size="20" font-weight="700" text-anchor="middle">93</text>
+<text x="1013" y="415.00" fill="#14283d" font-size="21" font-weight="700" text-anchor="middle">Unicode</text>
+</g></svg>

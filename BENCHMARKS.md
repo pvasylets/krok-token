@@ -9,7 +9,9 @@ The stable-ABI extension loads the official vocabulary at runtime. On an Apple M
 | [encode, synthetic seed 20261223](bench/results/m3-pro/pkg-encode.json) | 5.52× | 21/21 |
 | [encode, CPython 3.13.2 files](bench/results/m3-pro/pkg-real.json) | 5.80× | 4/4 |
 
-[Startup with ranks cached](bench/results/m3-pro/pkg-cold.json), median of nine processes per implementation. Import through first ordinary encoding took 517.5 ms versus 118.3 ms for tiktoken. Peak RSS at that point was 171.3 versus 98.9 MiB. The native index is built once per process. Short-lived tasks can be slower overall. See [the README](README.md#measure-speed) for the commands.
+[Startup with ranks cached](bench/results/m3-pro/pkg-cold.json), median of nine processes per implementation. Import through first ordinary encoding took 517.5 ms versus 118.3 ms for tiktoken. Peak RSS at that point was 171.3 versus 98.9 MiB. The native index is built once per process. Short-lived tasks can be slower overall. See [Measure speed](#measure-speed) for the commands.
+
+The [README chart](bench/results/m3-pro/encode.svg) shows the geometric mean of each encoder's median MB/s across the three document sizes per category, rounded to the nearest MB/s. The 5.52× figure uses paired timing ratios across all 21 cases, so it cannot be recovered by dividing rounded bar labels. Run `python bench/plot.py` to regenerate the chart from the [saved timings](bench/results/m3-pro/pkg-encode.json).
 
 ## Historical prototype with embedded ranks
 
@@ -125,10 +127,30 @@ Nine fresh interpreter processes per implementation, with the vocabulary already
 
 The original benchmark source and lockfiles are preserved in Git revision `4cbf2e82339b7985c3b331326f836e4fd5e5c8f5`. The later release preparation adds packaging metadata and optional diagnostic paths. For exact source reproduction, build that revision in a fresh checkout.
 
-See the [build and run instructions](README.md#measure-speed). The [raw measurements](bench/results/m3-pro/) include source digests, document digests, byte and token totals, and timings. In each sample the three numbers are iteration count, reference nanoseconds, and candidate nanoseconds. To check the saved measurements from the checkout, use the following command.
+See the [build and run instructions](#measure-speed). The [raw measurements](bench/results/m3-pro/) include source digests, document digests, byte and token totals, and timings. In each sample the three numbers are iteration count, reference nanoseconds, and candidate nanoseconds. To check the saved measurements from the checkout, use the following command.
 
 ```sh
 python bench/report.py bench/results/m3-pro/openai-a.json bench/results/m3-pro/openai-b.json
 ```
 
 Only ordinary UTF-8 text is covered. No inference, API calls, batch parallelism, or generation latency is measured. The suite does not establish a speedup for every language or for other vocabularies.
+
+## Measure speed
+
+Start with the [local build](CONTRIBUTING.md#build-locally).
+
+[Corpus generator](bench/corpora.py) · [Python harness](bench/run.py)
+
+```sh
+python bench/run.py measurements/smoke.json --smoke
+python bench/run.py measurements/a.json
+python bench/run.py measurements/b.json --reverse
+python bench/report.py measurements/a.json measurements/b.json --svg measurements/speed.svg
+python bench/confirm.py measurements/a.json measurements/b.json
+python bench/run.py measurements/cpython.json --real
+python bench/run.py measurements/package.json --mode encode --quick --seed 20261223
+python bench/run.py measurements/files.json --mode encode --quick --real
+python bench/cold.py
+```
+
+Choose unused output filenames. Full runs take several minutes. The two full synthetic runs feed measurements/speed.svg. The README chart uses the shorter encode benchmark above. The CPython files depend on the local Python installation. The startup and memory probe uses the Unix `resource` module.
